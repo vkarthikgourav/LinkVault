@@ -1,0 +1,4 @@
+linkvault.db
+*.db
+.env
+.vscode/

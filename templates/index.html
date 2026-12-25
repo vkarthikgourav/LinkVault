@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/style.css?v=2">
+    <title>LinkVault</title>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">
+            <h1>LinkVault<span>.</span></h1>
+            <p>Your personal bookmark manager</p>
+        </div>
+
+        <form action="/logout" method="POST">
+            <button class="logout-btn" type="submit">Logout</button>
+        </form>
+    </header>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <div class="sidebar-heading">
+                <h3>Workspace</h3>
+            </div>
+
+            <nav>
+                <a class="{{if ne .Filter " favorites"}}active{{end}}" href="/bookmarks">
+                    <span>▦</span> All Bookmarks
+                </a>
+
+                <a class="{{if eq .Filter " favorites"}}active{{end}}" href="/bookmarks?filter=favorites">
+                    <span>☆</span> Favorites
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Stay organized.</p>
+                <small>Your links, all in one place.</small>
+            </div>
+        </aside>
+
+        <main class="content">
+
+            <div class="content-header">
+                <div>
+                    <p class="eyebrow">YOUR COLLECTION</p>
+                    <h2>My Bookmarks</h2>
+                    <p class="subtitle">
+                        Keep your favorite websites within reach.
+                    </p>
+                </div>
+
+                <details class="add-bookmark-panel">
+                    <summary>+ Add Bookmark</summary>
+
+                    <form action="/bookmarks/add" method="POST">
+                        <input type="text" name="title" placeholder="Bookmark title" required>
+
+                        <input type="url" name="url" placeholder="https://example.com" required>
+
+                        <textarea name="description" placeholder="Short description" rows="3"></textarea>
+
+                        <button type="submit">Save Bookmark</button>
+                    </form>
+                </details>
+            </div>
+
+            <input class="search" id="bookmarkSearch" type="text" placeholder="Search your bookmarks..."
+                autocomplete="off">
+
+            <section class="bookmark-list">
+
+                {{range .Bookmarks}}
+
+                <article class="bookmark-card">
+
+                    <form class="favorite-form" action="/bookmarks/favorite" method="POST">
+                        <input type="hidden" name="id" value="{{.ID}}">
+                        <input type="hidden" name="filter" value="{{$.Filter}}">
+                        <button type="submit" class="favorite-btn">
+                            {{if eq .IsFavorite 1}}★{{else}}☆{{end}}
+                        </button>
+                    </form>
+
+                    <div class="card-icon">↗</div>
+
+                    <h3>{{.Title}}</h3>
+
+                    <p>{{.Description}}</p>
+
+                    <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+                        Visit Website ↗
+                    </a>
+                    <div class="card-actions">
+                        <details class="edit-panel">
+                            <summary class="edit-btn">Edit</summary>
+
+                            <form action="/bookmarks/edit" method="POST">
+                                <input type="hidden" name="id" value="{{.ID}}">
+
+                                <input type="text" name="title" value="{{.Title}}" required>
+
+                                <input type="url" name="url" value="{{.URL}}" required>
+
+                                <textarea name="description" rows="3">{{.Description}}</textarea>
+
+                                <button type="submit">Save Changes</button>
+                            </form>
+                        </details>
+
+                        <form class="delete-form" action="/bookmarks/delete" method="POST"
+                            onsubmit="return confirm('Delete this bookmark?');">
+                            <input type="hidden" name="id" value="{{.ID}}">
+
+                            <button type="submit" class="delete-btn">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+
+                </article>
+
+                {{else}}
+
+                <div class="empty-state">
+                    <h3>No bookmarks yet</h3>
+                    <p>Add your first bookmark to get started.</p>
+                </div>
+
+                {{end}}
+
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("bookmarkSearch");
+        const bookmarkCards = document.querySelectorAll(".bookmark-card");
+
+        searchInput.addEventListener("input", function () {
+            const searchText = searchInput.value.toLowerCase().trim();
+
+            bookmarkCards.forEach(function (card) {
+                const bookmarkText = card.textContent.toLowerCase();
+
+                if (bookmarkText.includes(searchText)) {
+                    card.style.display = "";
+                } else {
+                    card.style.display = "none";
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
