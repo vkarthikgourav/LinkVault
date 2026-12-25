@@ -7,12 +7,14 @@ import (
 	"linkvault/internal/database"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 )
 
 func rootHandler(db *sql.DB) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+
 		cookie, err := r.Cookie("session_token")
 
 		if err == nil {
@@ -285,7 +287,12 @@ func main() {
 		http.FileServer(http.Dir("static")),
 	))
 
-	fmt.Println("LinkVault server started")
-	http.ListenAndServe(":8080", nil)
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	fmt.Println("Server running on port", port)
+	http.ListenAndServe(":"+port, nil)
 
 }

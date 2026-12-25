@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="/static/style.css?v=3">
     <title>LinkVault</title>
 </head>
 
@@ -29,14 +30,13 @@
             </div>
 
             <nav>
-                <a class="{{if ne .Filter " favorites"}}active{{end}}" href="/bookmarks">
+                <a class="{{if ne .Filter "favorites"}}active{{end}}" href="/bookmarks">
                     <span>▦</span> All Bookmarks
                 </a>
 
-                <a class="{{if eq .Filter " favorites"}}active{{end}}" href="/bookmarks?filter=favorites">
+                <a class="{{if eq .Filter "favorites"}}active{{end}}" href="/bookmarks?filter=favorites">
                     <span>☆</span> Favorites
                 </a>
-
             </nav>
 
             <div class="sidebar-footer">
@@ -71,67 +71,110 @@
                 </details>
             </div>
 
-            <input class="search" id="bookmarkSearch" type="text" placeholder="Search your bookmarks..."
-                autocomplete="off">
+            <input
+                class="search"
+                id="bookmarkSearch"
+                type="text"
+                placeholder="Search your bookmarks..."
+                autocomplete="off"
+            >
 
             <section class="bookmark-list">
 
+                <!-- Empty state -->
+                {{if not .Bookmarks}}
+
+                    {{if eq .Filter "favorites"}}
+
+                        <div class="empty-state">
+                            <div class="empty-icon">☆</div>
+                            <h2>No favorites yet</h2>
+                            <p>You haven't added any bookmarks to your favorites.</p>
+
+                            <a href="/bookmarks" class="btn-primary">
+                                Explore your bookmarks
+                            </a>
+                        </div>
+
+                    {{else}}
+
+                        <div class="empty-state">
+                            <h3>No bookmarks yet</h3>
+                            <p>Add your first bookmark to get started.</p>
+                        </div>
+
+                    {{end}}
+
+                {{end}}
+
+                <!-- Bookmark cards -->
                 {{range .Bookmarks}}
 
-                <article class="bookmark-card">
+                    <article class="bookmark-card">
 
-                    <form class="favorite-form" action="/bookmarks/favorite" method="POST">
-                        <input type="hidden" name="id" value="{{.ID}}">
-                        <input type="hidden" name="filter" value="{{$.Filter}}">
-                        <button type="submit" class="favorite-btn">
-                            {{if eq .IsFavorite 1}}★{{else}}☆{{end}}
-                        </button>
-                    </form>
+                        <form class="favorite-form" action="/bookmarks/favorite" method="POST">
 
-                    <div class="card-icon">↗</div>
+                            <input type="hidden" name="id" value="{{.ID}}">
+                            <input type="hidden" name="filter" value="{{$.Filter}}">
 
-                    <h3>{{.Title}}</h3>
+                            <button
+                                type="submit"
+                                class="favorite-btn {{if eq .IsFavorite 1}}is-favorite{{end}}"
+                                title="{{if eq .IsFavorite 1}}Remove from favorites{{else}}Add to favorites{{end}}"
+                            >
+                                {{if eq .IsFavorite 1}}★{{else}}☆{{end}}
+                            </button>
 
-                    <p>{{.Description}}</p>
+                        </form>
 
-                    <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">
-                        Visit Website ↗
-                    </a>
-                    <div class="card-actions">
-                        <details class="edit-panel">
-                            <summary class="edit-btn">Edit</summary>
+                        <div class="card-icon">↗</div>
 
-                            <form action="/bookmarks/edit" method="POST">
+                        <h3>{{.Title}}</h3>
+
+                        <p>{{.Description}}</p>
+
+                        <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+                            Visit Website ↗
+                        </a>
+
+                        <div class="card-actions">
+
+                            <details class="edit-panel">
+                                <summary class="edit-btn">Edit</summary>
+
+                                <form action="/bookmarks/edit" method="POST">
+
+                                    <input type="hidden" name="id" value="{{.ID}}">
+
+                                    <input type="text" name="title" value="{{.Title}}" required>
+
+                                    <input type="url" name="url" value="{{.URL}}" required>
+
+                                    <textarea name="description" rows="3">{{.Description}}</textarea>
+
+                                    <button type="submit">Save Changes</button>
+
+                                </form>
+                            </details>
+
+                            <form
+                                class="delete-form"
+                                action="/bookmarks/delete"
+                                method="POST"
+                                onsubmit="return confirm('Delete this bookmark?');"
+                            >
+
                                 <input type="hidden" name="id" value="{{.ID}}">
 
-                                <input type="text" name="title" value="{{.Title}}" required>
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
 
-                                <input type="url" name="url" value="{{.URL}}" required>
-
-                                <textarea name="description" rows="3">{{.Description}}</textarea>
-
-                                <button type="submit">Save Changes</button>
                             </form>
-                        </details>
 
-                        <form class="delete-form" action="/bookmarks/delete" method="POST"
-                            onsubmit="return confirm('Delete this bookmark?');">
-                            <input type="hidden" name="id" value="{{.ID}}">
+                        </div>
 
-                            <button type="submit" class="delete-btn">
-                                Delete
-                            </button>
-                        </form>
-                    </div>
-
-                </article>
-
-                {{else}}
-
-                <div class="empty-state">
-                    <h3>No bookmarks yet</h3>
-                    <p>Add your first bookmark to get started.</p>
-                </div>
+                    </article>
 
                 {{end}}
 
@@ -145,9 +188,11 @@
         const bookmarkCards = document.querySelectorAll(".bookmark-card");
 
         searchInput.addEventListener("input", function () {
+
             const searchText = searchInput.value.toLowerCase().trim();
 
             bookmarkCards.forEach(function (card) {
+
                 const bookmarkText = card.textContent.toLowerCase();
 
                 if (bookmarkText.includes(searchText)) {
@@ -155,7 +200,9 @@
                 } else {
                     card.style.display = "none";
                 }
+
             });
+
         });
     </script>
 

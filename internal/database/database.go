@@ -2,13 +2,22 @@ package database
 
 import (
 	"database/sql"
+	"os"
 
 	_ "modernc.org/sqlite"
 )
 
 func Open() (*sql.DB, error) {
-	db, err := sql.Open("sqlite", "file:linkvault.db?_pragma=foreign_keys(1)")
 
+	dbPath := os.Getenv("DB_PATH")
+
+	if dbPath == "" {
+		dbPath = "linkvault.db"
+	}
+
+	dsn := "file:" + dbPath + "?_pragma=foreign_keys(1)"
+
+	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, err
 	}
